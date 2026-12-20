@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YSI — Reinforced Concrete Design and Review</title>
+<meta name="description" content="YSI is an offline desktop application that designs and checks reinforced concrete to ACI 318-19, with loads and drift to ASCE 7-22, reading the analysis model directly from SAP2000 and ETABS.">
+<style>
+  :root{
+    --accent:#1F4E79;
+    --accent-soft:#E8EFF7;
+    --bg:#F5F7FA;
+    --surface:#FFFFFF;
+    --border:#DEE4EC;
+    --text:#1A2430;
+    --muted:#5A6777;
+    --faint:#8A95A3;
+    --ok:#077A4B;
+    --warn:#B25E09;
+    --ng:#C0392B;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent)}
+
+  /* header */
+  header{background:var(--accent);color:#fff;padding:52px 0 44px}
+  header .eyebrow{
+    font-size:12px;letter-spacing:.13em;text-transform:uppercase;
+    color:#AFC6DD;margin:0 0 14px
+  }
+  header h1{margin:0;font-size:40px;line-height:1.15;font-weight:650;letter-spacing:-.015em}
+  header h1 span{font-weight:400;color:#CFDDEB}
+  header p.lead{margin:18px 0 0;max-width:62ch;font-size:18px;line-height:1.6;color:#E4ECF4}
+  .chips{margin:26px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+  .chips li{
+    font-size:13px;padding:5px 11px;border-radius:3px;
+    background:rgba(255,255,255,.13);color:#EAF1F8;
+    border:1px solid rgba(255,255,255,.2)
+  }
+
+  /* sections */
+  section{padding:44px 0;border-bottom:1px solid var(--border)}
+  section:last-of-type{border-bottom:0}
+  h2{
+    margin:0 0 6px;font-size:13px;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--accent);font-weight:700
+  }
+  h2+.sub{margin:0 0 24px;color:var(--muted);font-size:15px;max-width:68ch}
+  h3{margin:0 0 6px;font-size:16px;font-weight:650}
+  p{margin:0 0 14px}
+  p:last-child{margin-bottom:0}
+
+  /* three-up */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:5px;padding:20px
+  }
+  .card p{color:var(--muted);font-size:14.5px;line-height:1.6}
+
+  /* scope table */
+  table{width:100%;border-collapse:collapse;background:var(--surface);
+    border:1px solid var(--border);border-radius:5px;overflow:hidden;font-size:14.5px}
+  th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--border);vertical-align:top}
+  thead th{
+    background:#EFF3F8;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted);font-weight:700
+  }
+  tbody tr:last-child td{border-bottom:0}
+  td.member{font-weight:600;white-space:nowrap;width:1%;padding-right:28px}
+  td.detail{color:var(--muted)}
+
+  /* figures */
+  figure{margin:0 0 26px}
+  figure:last-child{margin-bottom:0}
+  figure img{
+    width:100%;height:auto;display:block;
+    border:1px solid var(--border);border-radius:5px;background:#fff
+  }
+  figcaption{margin-top:10px;font-size:14px;color:var(--muted)}
+  .swatch{
+    display:inline-block;width:9px;height:9px;border-radius:2px;
+    margin:0 4px 0 2px;vertical-align:baseline
+  }
+
+  /* facts */
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .fact{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:18px 20px}
+  .fact .n{font-size:24px;font-weight:650;color:var(--accent);line-height:1.2}
+  .fact .l{font-size:13.5px;color:var(--muted);margin-top:4px}
+
+  /* callout */
+  .note{
+    background:var(--accent-soft);border:1px solid #C8D8E8;
+    border-left:3px solid var(--accent);border-radius:4px;padding:16px 20px;
+    font-size:15px;color:#24374A
+  }
+
+  ul.plain{margin:0;padding-left:20px;color:var(--muted);font-size:14.5px}
+  ul.plain li{margin-bottom:7px}
+  ul.plain li:last-child{margin-bottom:0}
+
+  footer{padding:30px 0 46px;color:var(--faint);font-size:13.5px}
+  footer strong{color:var(--muted);font-weight:600}
+
+  @media (max-width:820px){
+    .grid3{grid-template-columns:1fr}
+    .facts{grid-template-columns:repeat(2,1fr)}
+    header h1{font-size:30px}
+    header p.lead{font-size:16.5px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Ahmed Yaseen · Structural engineering software</p>
+    <h1>YSI <span>— reinforced concrete design and review</span></h1>
+    <p class="lead">
+      A desktop application that designs and checks reinforced concrete to ACI 318-19, takes
+      its loads, drift and stability from ASCE 7-22, and reads the analysis model directly
+      from SAP2000 and ETABS. It runs offline and writes a calculation record an engineer can
+      check line by line.
+    </p>
+    <ul class="chips">
+      <li>ACI 318-19</li>
+      <li>ASCE 7-22</li>
+      <li>SAP2000 &amp; ETABS</li>
+      <li>US · SI · MKS units</li>
+      <li>ASTM · metric · CSA rebar</li>
+      <li>Python / PySide6</li>
+    </ul>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>What it does</h2>
+    <p class="sub">Three things, in the order an engineer actually works.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>Reads the model</h3>
+        <p>Connects to an open SAP2000 or ETABS model through the CSI API, read-only — it
+        never writes back. Geometry, sections, storeys, pier and spandrel labels and the load
+        combinations all come from the model as the engineer built it.</p>
+      </div>
+      <div class="card">
+        <h3>Designs the building</h3>
+        <p>Assembles beam lines, column stacks, slab panels, wall piers and foundations from
+        that model and designs each one, rather than asking for a member at a time. Individual
+        members can still be designed by hand in the Design tab.</p>
+      </div>
+      <div class="card">
+        <h3>Writes the calculations</h3>
+        <p>A one-page sheet per member with the governing clause printed beside every check,
+        and a single combined PDF for the whole building: cover, basis of design, then every
+        section designed in the session.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Scope</h2>
+    <p class="sub">Every member type below is designed and checked, with the seismic
+    provisions of ACI 318-19 Chapter 18 applied where the system calls for them.</p>
+    <table>
+      <thead>
+        <tr><th>Member</th><th>Covered</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="member">Beams</td>
+          <td class="detail">Flexure, shear, torsion, serviceability and detailing; T, L and
+          isolated sections; cut-offs and stirrup zones; curved members joined as one;
+          seismic OMF, IMF and SMF frames.</td>
+        </tr>
+        <tr>
+          <td class="member">Deep beams</td>
+          <td class="detail">Strut-and-tie to §9.9 and Chapter 23, detected automatically in
+          every beam path; continuous and cantilever members cut at their points of
+          contraflexure, each region its own tied arch.</td>
+        </tr>
+        <tr>
+          <td class="member">Columns</td>
+          <td class="detail">P–M and biaxial interaction, rectangular and circular;
+          slenderness and moment magnification taken from the model; shear, ties, crossties
+          and spirals; beam-column joints; strong column / weak beam; full stacks with
+          splices and a schedule.</td>
+        </tr>
+        <tr>
+          <td class="member">Slabs</td>
+          <td class="detail">One-way and two-way, flat plates with column and middle strips,
+          slabs on beams from Wood–Armer shell moments; punching shear at the columns;
+          openings and non-rectangular layouts; deflections and integrity steel.</td>
+        </tr>
+        <tr>
+          <td class="member">Walls &amp; cores</td>
+          <td class="detail">In-plane design with boundary elements, storey by storey; flanged
+          and barbell walls; L, T, C and closed cores checked as one section under P–Mx–My;
+          piers and coupling beams around openings; out-of-plane at mid-height by the
+          slender-wall method (§11.8).</td>
+        </tr>
+        <tr>
+          <td class="member">Diaphragms</td>
+          <td class="detail">Chords and collectors to §12.5, both ASCE 7 force routes, and the
+          §18.12 provisions for special seismic systems including Ω<sub>o</sub> collectors.</td>
+        </tr>
+        <tr>
+          <td class="member">Foundations</td>
+          <td class="detail">Isolated, combined, strap and strip footings; pile caps, combined
+          pile caps under two columns, and mats carrying the column moments and horizontal
+          reactions; sliding and V·h; the §18.13 seismic provisions.</td>
+        </tr>
+        <tr>
+          <td class="member">Corbels</td>
+          <td class="detail">Brackets and corbels to §16.5 — applicability and section limits,
+          shear friction, tension and flexure steel, closed stirrups, bearing and detailing.</td>
+        </tr>
+        <tr>
+          <td class="member">Anchorage</td>
+          <td class="detail">Chapter 17 for cast-in and post-installed anchors — steel,
+          breakout, pullout, side-face blowout, pryout and bond, with φ from the product's
+          ACI 355.2 / 355.4 qualification and the §17.10 seismic provisions.</td>
+        </tr>
+        <tr>
+          <td class="member">Drift &amp; stability</td>
+          <td class="detail">Storey drift to §12.12 and the P-Δ stability coefficient θ to
+          §12.8.7, with P<sub>x</sub> and V<sub>x</sub> summed from the columns and wall piers
+          cut at each storey.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>The interface</h2>
+    <p class="sub">Built so the number that matters is the one you see first.</p>
+    <figure>
+      <img src="img/footings.png" alt="YSI foundations module: input cards on the left, results and a drawn footing plan on the right.">
+      <figcaption>
+        Foundations. Every demand/capacity ratio is coloured by how close it is to 1.0 —
+        <span class="swatch" style="background:#077A4B"></span>green,
+        <span class="swatch" style="background:#B25E09"></span>amber from 0.85,
+        <span class="swatch" style="background:#C0392B"></span>red past it — so a section that
+        is nearly failing is found at a glance rather than read for.
+      </figcaption>
+    </figure>
+    <figure>
+      <img src="img/beams.png" alt="YSI beams module: section and material inputs with results and a drawn beam section.">
+      <figcaption>
+        Beams. Inputs on the left, results and the drawn section on the right; the section,
+        bars and stirrups are redrawn as the inputs change.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>How it is kept honest</h2>
+    <p class="sub">A design program is only as useful as the trust an engineer can place in it.</p>
+    <div class="grid3" style="margin-bottom:24px">
+      <div class="card">
+        <h3>Every result cites its clause</h3>
+        <p>No number is printed without the ACI or ASCE clause it came from, so the sheet can
+        be checked against the code rather than taken on faith.</p>
+      </div>
+      <div class="card">
+        <h3>Nothing is passed over</h3>
+        <p>Where a limit state cannot be computed — a value a product does not give, a wall
+        meshed too coarsely to read — it is named as not computed and the member is flagged,
+        never quietly skipped or assumed to pass.</p>
+      </div>
+      <div class="card">
+        <h3>The link is read-only</h3>
+        <p>YSI never writes to the analysis model. A second reading of the same building can
+        be matched against the first by geometry, so the link can be verified separately from
+        the engineering.</p>
+      </div>
+    </div>
+    <div class="note">
+      Every number on a sheet can be traced to the clause it came from and re-worked by hand.
+      YSI is a calculation aid and a reviewer's tool; the engineer of record remains
+      responsible for the design.
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>How it is built</h2>
+    <div class="facts" style="margin-bottom:24px">
+      <div class="fact"><div class="n">1,270+</div><div class="l">automated tests, run on two Python versions</div></div>
+      <div class="fact"><div class="n">Offline</div><div class="l">no network needed after install</div></div>
+      <div class="fact"><div class="n">3</div><div class="l">unit systems, 4 rebar sets</div></div>
+      <div class="fact"><div class="n">2</div><div class="l">analysis packages read live</div></div>
+    </div>
+    <ul class="plain">
+      <li>Python with a PySide6 (Qt) desktop interface; Windows, with a terminal route on macOS and Linux.</li>
+      <li>Calculation engines hold no interface code, so each one is tested on its own against worked examples.</li>
+      <li>Code editions are declared in one place — a new edition is added without touching the engines.</li>
+      <li>Work is saved to a project file: project settings, every input, and the model link's setup.</li>
+      <li>Design criteria are entered once as a single basis of design; any window that used a different value is listed on the sheet.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <strong>YSI</strong> — developed by Ahmed Yaseen. In active development; source is private
+    and can be shown on request.
+  </div>
+</footer>
+
+</body>
+</html>
